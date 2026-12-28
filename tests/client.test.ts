@@ -145,4 +145,32 @@ describe('client plugin', () => {
     expect(document.body.getAttribute('data-dsh-angelina-parallax')).toBe('dark')
     harness.dispose()
   })
+
+  it('waits for native settings and respects later manual changes', async () => {
+    const harness = makeContext()
+    let value: unknown
+    let notify = () => {}
+    const unsubscribe = vi.fn()
+    harness.ctx.configForms = { get: () => ({
+      getSnapshot: () => ({ value }),
+      subscribe: fn => { notify = fn; return unsubscribe },
+    }) }
+    localStorage.setItem('dsh-angelina-themes.selection', 'angelina-light')
+    apply(harness.ctx)
+    harness.ctx.theme.setTheme('dark')
+    value = { preference: 'dark' }
+    notify()
+    expect(harness.snapshot().active.id).toBe('angelina-light')
+    harness.ctx.theme.setTheme('dark')
+    notify() // same-turn native settings refresh
+    await Promise.resolve()
+    expect(harness.snapshot().active.id).toBe('angelina-light')
+    harness.ctx.theme.setTheme('dark')
+    await Promise.resolve() // user action precedes the asynchronous write
+    notify()
+    expect(harness.snapshot().active.id).toBe('dark')
+    expect(localStorage.getItem('dsh-angelina-themes.selection')).toBe('system')
+    harness.dispose()
+    expect(unsubscribe).toHaveBeenCalledOnce()
+  })
 })

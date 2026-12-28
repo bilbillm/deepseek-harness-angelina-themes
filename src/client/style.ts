@@ -551,6 +551,132 @@ body[data-dsh-angelina-parallax] [data-slot='conversation'] > [data-phase='activ
   background-image: var(--dsh-angelina-app-scrim);
 }
 
+/* Harness 0.4 projects the workspace through main.conversation. Keep artwork
+ * behind the reading plane, without creating a containing block for popovers. */
+body[data-ds-theme='angelina-light'] {
+  --angelina-sheet: rgb(252 249 246 / 89%);
+  --angelina-reading: rgb(252 249 246 / 82%);
+  --angelina-edge: rgb(90 51 42 / 17%);
+  --dsh-angelina-glass-input: rgb(255 252 248 / 93%);
+  --dsh-angelina-glass-text: #262122;
+  --dsh-angelina-glass-muted: #554c4c;
+  --dsh-angelina-glass-dialog: rgb(252 249 246 / 97%);
+  --dsh-angelina-glass-control: #f3efeb;
+  --dsh-angelina-glass-menu-text: #262122;
+  --dsh-angelina-glass-menu-muted: #534947;
+  --dsh-angelina-glass-control-selected: #f1d8d5;
+  --dsh-angelina-glass-menu-hover: #f1dfdc;
+  --dsh-angelina-glass-composer-border: var(--angelina-edge);
+}
+body[data-ds-theme='angelina-dark'] {
+  --angelina-sheet: rgb(15 23 32 / 90%);
+  --angelina-reading: rgb(9 16 24 / 80%);
+  --angelina-edge: rgb(242 245 255 / 19%);
+  --dsh-angelina-glass-input: rgb(13 21 29 / 92%);
+  --dsh-angelina-glass-dialog: rgb(14 21 29 / 97%);
+  --dsh-angelina-glass-muted: #d3d9df;
+  --dsh-angelina-glass-menu-muted: #d3d9df;
+}
+body[data-ds-theme^='angelina-'] :is([data-global-panel='true'], [data-plugin-panel='true']) {
+  background-color: var(--angelina-sheet);
+  color: var(--dsh-angelina-chat-text);
+}
+body[data-ds-theme^='angelina-'] [data-slot='main.conversation'] > [data-phase]:not([data-phase='hero']),
+body[data-ds-theme^='angelina-'] [data-conversation-content][data-content-phase='active'] {
+  background-color: var(--angelina-reading);
+  --dsw-alias-label-primary: var(--dsh-angelina-chat-text);
+  --dsw-alias-label-secondary: var(--dsh-angelina-chat-secondary);
+  --dsw-alias-label-tertiary: var(--dsh-angelina-chat-muted);
+  --dsw-alias-label-caption: var(--dsh-angelina-chat-caption);
+}
+body[data-ds-theme^='angelina-'] [data-slot='main.conversation'] > [data-phase='active'] [data-content-phase='active'],
+body[data-ds-theme^='angelina-'] [data-global-panel='true'] [data-plugin-panel='true'] {
+  background-color: transparent;
+}
+body[data-ds-theme^='angelina-'] [data-content-phase='hero'] :is(
+  .dcu-home-card, :has(> span > [data-slot='conversation.hero.headline']),
+  [data-slot='conversation.hero.agentPreset'] > span > button,
+  [data-slot='conversation.hero.workspace'] button
+) {
+  background-color: var(--angelina-sheet);
+  color: var(--dsh-angelina-chat-text);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--angelina-edge), 0 5px 20px #1509130d;
+  backdrop-filter: blur(12px);
+}
+body[data-ds-theme^='angelina-'] [data-content-phase='hero'] :has(> span > [data-slot='conversation.hero.headline']) {
+  box-sizing: border-box;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 9px 16px;
+  border-radius: 16px;
+  font-size: clamp(20px, 2.1vw, 28px);
+}
+body[data-ds-theme^='angelina-'] [data-content-phase='hero'] span:has(> [data-slot='conversation.hero.headline']) {
+  min-width: 0;
+  font-size: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body[data-ds-theme^='angelina-'] [data-slot='conversation.hero.headline'] span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body[data-ds-theme^='angelina-'] .dcu-home-card:hover {
+  background-color: var(--dsw-alias-bg-base);
+  outline: 1px solid var(--dsh-angelina-glass-accent);
+}
+body[data-ds-theme^='angelina-'] :is([data-shortcut-modal='settings'],[role='menu'],[data-composer-card]) {
+  --dsw-alias-label-primary: var(--dsh-angelina-glass-text);
+  --dsw-alias-label-secondary: var(--dsh-angelina-glass-muted);
+  --dsw-alias-label-tertiary: var(--dsh-angelina-glass-muted);
+  --dsw-alias-label-caption: var(--dsh-angelina-glass-muted);
+  --dsw-alias-border-l2: var(--angelina-edge);
+}
+body[data-ds-theme='angelina-light'] :is([role='dialog'],[role='menu'],[data-composer-card]) {
+  --dsw-alias-interactive-bg-hover: rgb(107 48 40 / 9%);
+  --dsw-alias-interactive-bg-hover-solid: #eadeda;
+  --dsw-specific-sidebar-nav-item-hover: #eee6e3;
+  --dsw-specific-selector: #ebe5e0;
+}
+body[data-ds-theme^='angelina-'] :is([data-plugin-panel],[data-shortcut-modal='settings']) input:is([role='searchbox'],[type='search']) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: var(--dsh-angelina-chat-text);
+}
+@media (prefers-reduced-transparency: reduce) {
+  body[data-ds-theme^='angelina-'] {
+    --angelina-sheet: var(--dsw-alias-bg-base);
+    --angelina-reading: var(--dsw-alias-bg-base);
+  }
+}
+
+body[data-ds-theme^='angelina-'] [data-shortcut-modal='settings'] :is(nav, .dcu-settings-nav-header-root) {
+  --dsw-alias-label-primary: var(--dsh-angelina-glass-text) !important;
+  --dsw-alias-label-secondary: var(--dsh-angelina-glass-muted) !important;
+  --dsw-alias-label-tertiary: var(--dsh-angelina-glass-muted) !important;
+  --dsw-alias-bg-layer-2: var(--dsh-angelina-glass-control) !important;
+  --dsw-specific-sidebar-nav-item-active: var(--dsh-angelina-glass-control-selected) !important;
+}
+body[data-ds-theme^='angelina-'] [data-shortcut-modal='settings'] nav button[data-dcu-group] {
+  color: var(--dsh-angelina-glass-text) !important;
+}
+body[data-ds-theme^='angelina-'] [data-shortcut-modal='settings'] .dcu-settings-search-input {
+  background: var(--dsh-angelina-glass-control) !important;
+  border: 1px solid var(--angelina-edge) !important;
+}
+body[data-ds-theme^='angelina-'] [data-shortcut-modal='settings'] .dcu-settings-search-input input {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  backdrop-filter: none;
+}
+body[data-ds-theme^='angelina-'] [data-shortcut-modal='settings'] .dcu-settings-search-input input::placeholder {
+  color: var(--dsh-angelina-glass-muted) !important;
+}
+
 /* Standalone settings row. */
 .dsh-angelina-picker {
   display: flex;

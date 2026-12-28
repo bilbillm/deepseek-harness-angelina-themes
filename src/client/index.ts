@@ -19,6 +19,7 @@ export const inject = [
   'theme',
   'slots',
   'locale',
+  'configForms',
 ] as const
 
 const isAngelina = (id: string): boolean => ANGELINA_IDS.has(id)
@@ -89,7 +90,7 @@ function createSelectionBridge(ctx: ClientContext): {
     } catch {
       return
     }
-    if (!isThemeSelection(persisted) || persisted === DEFAULT_SELECTION) return
+    if (!isThemeSelection(persisted) || !isAngelina(persisted)) return
     if (!ctx.theme.getTheme().themes.some(theme => theme.id === persisted)) return
     if (ctx.theme.getTheme().preference !== persisted) ctx.theme.setTheme(persisted)
   }
@@ -124,12 +125,34 @@ export function apply(ctx: ClientContext): void {
 
   const bridge = createSelectionBridge(ctx)
   ctx.effect(() => {
+    // A settings refresh first publishes the native theme, then notifies
+    // scope subscribers in the same turn. A direct user selection, by
+    // contrast, publishes immediately and only persists asynchronously.
+    const scope = ctx.configForms?.get('ui-theme')
+    let initialized = !scope || scope.getSnapshot().value !== undefined
+    let revision = 0
     const offChange = ctx.on('theme/change', payload => {
+      const change = ++revision
       const snapshot = payload as ThemeSnapshot
-      bridge.sync(snapshot)
+      if (!initialized) return
+      if (!scope || isAngelina(snapshot.active.id) || !['light', 'dark'].includes(snapshot.active.id)) {
+        bridge.sync(snapshot)
+        return
+      }
+      queueMicrotask(() => {
+        if (change === revision) bridge.sync(snapshot)
+      })
     })
-    bridge.restore()
+    const unsubscribe = scope?.subscribe(() => {
+      if (scope.getSnapshot().value === undefined) return
+      initialized = true
+      ++revision
+      bridge.restore()
+    })
+    if (initialized) bridge.restore()
     return () => {
+      ++revision
+      unsubscribe?.()
       offChange()
     }
   }, 'dsh-angelina-themes: selection lifecycle')

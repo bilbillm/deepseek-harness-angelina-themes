@@ -140,4 +140,13 @@ body[data-dsh-angelina-parallax] [data-ds-conversation-column] [data-phase='acti
     expect(ANGELINA_CSS).not.toContain("[data-ds-composer-mode='hero']")
     expect(ANGELINA_CSS).not.toContain('--dsh-angelina-copy-parallax-')
   })
+
+  it('keeps Harness 0.4 content legible over both backgrounds', () => {
+    for (const selector of ["[data-slot='main.conversation']", "[data-plugin-panel='true']",
+      "[data-shortcut-modal='settings']", '.dcu-home-card', '.dcu-settings-search-input']) {
+      expect(ANGELINA_CSS).toContain(selector)
+    }
+    expect(ANGELINA_CSS).toContain('background-color: var(--angelina-reading)')
+    expect(ANGELINA_CSS).toContain('background-color: var(--angelina-sheet)')
+  })
 })

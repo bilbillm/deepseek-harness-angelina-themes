@@ -1,6 +1,6 @@
 {
   "name": "dsh-angelina-themes",
-  "version": "0.2.0",
+  "version": "0.2.3",
   "description": "Angelina light and dark glass themes with restrained parallax for DeepSeek Harness",
   "type": "module",
   "main": "lib/index.js",

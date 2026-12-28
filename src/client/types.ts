@@ -23,6 +23,12 @@ export interface ClientContext {
   effect(thunk: () => unknown, label?: string): void
   on(event: string, listener: (payload: unknown) => void): () => void
   theme: ThemeService
+  configForms?: {
+    get(name: string): {
+      getSnapshot(): { value?: unknown }
+      subscribe(callback: () => void): () => void
+    }
+  }
   slots: {
     inject(name: string, factory: () => unknown): void
     register(options: unknown, component: unknown): unknown
