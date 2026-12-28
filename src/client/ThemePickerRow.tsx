@@ -1,7 +1,9 @@
-import type { PickerState } from './types.ts'
+import { useSyncExternalStore } from 'react'
+import type { ThemeSnapshot } from './types.ts'
 
 export interface ThemePickerRowProps {
-  useStore: <T>(selector: (state: PickerState) => T) => T
+  subscribe: (notify: () => void) => () => void
+  getSnapshot: () => ThemeSnapshot
   t: (key: string) => string
   setTheme: (id: string) => void
 }
@@ -9,9 +11,8 @@ export interface ThemePickerRowProps {
 const THEME_IDS = ['angelina-light', 'angelina-dark'] as const
 
 /** A compact settings row that owns only the two Angelina choices. */
-export function ThemePickerRow({ useStore, t, setTheme }: ThemePickerRowProps) {
-  const preference = useStore(state => state.preference)
-  const themes = useStore(state => state.themes)
+export function ThemePickerRow({ subscribe, getSnapshot, t, setTheme }: ThemePickerRowProps) {
+  const { preference, themes } = useSyncExternalStore(subscribe, getSnapshot)
   const available = THEME_IDS.filter(id => themes.some(theme => theme.id === id))
   if (available.length === 0) return null
 

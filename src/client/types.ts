@@ -34,10 +34,3 @@ export interface ClientContext {
     ): (() => void) | void
   }
 }
-
-export interface PickerState {
-  preference: string
-  activeId: string
-  themes: readonly { id: string; colorScheme: 'light' | 'dark' }[]
-  revision: number
-}

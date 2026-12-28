@@ -122,7 +122,7 @@ dsh plugin --profile web add .
 
 ## 与 Harness 的兼容策略
 
-- 上游 Harness `0.1.0-rc.6` 只投影活动主题的配色模式和 token，不投影第三方 CSS 选择器需要的主题 id；插件会同步 `body[data-ds-theme]`，卸载时恢复原值。
+- 支持 Harness 0.2.1-rc.3 至 0.4.x（含 0.4.0-rc.1）；插件会同步 `body[data-ds-theme]`，卸载时恢复原值。
 - `feature/angelina-themes` fork 已经内置主题时，插件先读取 `ctx.theme.getTheme().themes`，复用已有 id，只注册缺失项，避免重复 id。
 - fork 如果已经创建 `#dsh-angelina-parallax` 和 `body[data-dsh-angelina-parallax]`，插件不会再创建第二套视差层或指针监听。
 - 插件可以和 `dsh-motion`、`dsh-conversation-minimap` 一起安装；主题只负责视觉层，不接管动画插件或会话数据。

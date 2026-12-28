@@ -120,7 +120,7 @@ After editing `src/`, run `pnpm build` again and restart DSH. End users can inst
 
 ## Harness compatibility
 
-- Published Harness `0.1.0-rc.6` projects active color mode and tokens but not the theme id needed by third-party selectors. The plugin synchronizes `body[data-ds-theme]` and restores its previous value on unload.
+- Supports Harness 0.2.1-rc.3 through 0.4.x, including 0.4.0-rc.1. The plugin synchronizes `body[data-ds-theme]` and restores its previous value on unload.
 - The `feature/angelina-themes` fork already owns both theme ids. The plugin reuses existing definitions and registers only missing ids, avoiding duplicate-id failures.
 - If the fork already owns `#dsh-angelina-parallax` and `body[data-dsh-angelina-parallax]`, the plugin does not add another layer stack or pointer listener.
 - It can be installed alongside `dsh-motion` and `dsh-conversation-minimap`; this package owns the visual layer and does not take over motion-plugin or conversation data behavior.

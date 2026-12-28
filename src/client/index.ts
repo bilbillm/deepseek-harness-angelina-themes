@@ -1,4 +1,3 @@
-import type { BakedActions } from '@deepseek-ai/dsh-client-runtime/client'
 import { ANGELINA_IDS, ANGELINA_THEMES } from '../themes.ts'
 import {
   DEFAULT_SELECTION,
@@ -7,10 +6,9 @@ import {
 } from '../preference.ts'
 import { AngelinaParallaxController } from './angelina-parallax.ts'
 import { en, SETTINGS_NS, zh } from './locales.ts'
-import { createPickerStore } from './store.ts'
 import { installAngelinaStyles } from './style.ts'
 import { ThemePickerRow } from './ThemePickerRow.tsx'
-import type { ClientContext, PickerState, ThemeSnapshot } from './types.ts'
+import type { ClientContext, ThemeSnapshot } from './types.ts'
 
 export type { ClientContext } from './types.ts'
 export { ANGELINA_THEMES } from '../themes.ts'
@@ -29,15 +27,6 @@ const THEME_ATTRIBUTE = 'data-ds-theme'
 function hostOwnsAngelinaThemes(ctx: ClientContext): boolean {
   const known = new Set(ctx.theme.getTheme().themes.map(theme => theme.id))
   return ANGELINA_THEMES.every(theme => known.has(theme.id))
-}
-
-function pickerState(snapshot: ThemeSnapshot): PickerState {
-  return {
-    preference: snapshot.preference,
-    activeId: snapshot.active.id,
-    themes: snapshot.themes.map(theme => ({ id: theme.id, colorScheme: theme.colorScheme })),
-    revision: snapshot.revision,
-  }
 }
 
 /**
@@ -63,7 +52,7 @@ function registerMissingThemes(ctx: ClientContext): () => void {
 }
 
 /**
- * Published Harness rc.6 presents color-scheme and tokens, but not the active
+ * The host presents color-scheme and tokens but may omit the active
  * theme id. The standalone stylesheet needs that id for its scoped selectors.
  */
 function installThemeAttributePresenter(ctx: ClientContext): () => void {
@@ -134,21 +123,12 @@ export function apply(ctx: ClientContext): void {
   ctx.effect(() => installThemeAttributePresenter(ctx), 'dsh-angelina-themes: active theme attribute')
 
   const bridge = createSelectionBridge(ctx)
-  const store = createPickerStore()
-  let bound: BakedActions<PickerState, ReturnType<typeof createPickerStore>['spec']['actions']> | undefined
-
-  const syncStore = (): void => {
-    bound?.sync(pickerState(ctx.theme.getTheme()))
-  }
-
   ctx.effect(() => {
     const offChange = ctx.on('theme/change', payload => {
       const snapshot = payload as ThemeSnapshot
       bridge.sync(snapshot)
-      syncStore()
     })
     bridge.restore()
-    syncStore()
     return () => {
       offChange()
     }
@@ -177,14 +157,11 @@ export function apply(ctx: ClientContext): void {
     name: 'settings.general.item',
     id: 'angelina-themes',
     order: 11,
-    store,
     locale: SETTINGS_NS,
-    inject: (actions: BakedActions<PickerState, ReturnType<typeof createPickerStore>['spec']['actions']>) => {
-      bound = actions
-      syncStore()
-      return {
-        setTheme: (id: string) => { ctx.theme.setTheme(id) },
-      }
-    },
+    inject: () => ({
+      subscribe: (notify: () => void) => ctx.on('theme/change', notify),
+      getSnapshot: () => ctx.theme.getTheme(),
+      setTheme: (id: string) => ctx.theme.setTheme(id),
+    }),
   }, ThemePickerRow))
 }
